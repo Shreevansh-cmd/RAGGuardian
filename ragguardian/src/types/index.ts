@@ -45,7 +45,7 @@ export interface StatCard {
 }
 
 // ─── Prompt Analysis Types ───
-export type RiskLevel = 'safe' | 'medium' | 'high' | 'critical';
+export type RiskLevel = 'safe' | 'low' | 'medium' | 'high' | 'critical';
 
 export interface AttackDetected {
   type: string;
@@ -58,4 +58,30 @@ export interface PromptAnalysisResult {
   detectedAttacks: AttackDetected[];
   recommendations: string[];
   analysisTime: string;
+}
+
+// ─── Live Backend API Types (POST /analyze) ───
+export type MatchType = 'exact' | 'regex' | 'fuzzy';
+
+export interface DetectedThreat {
+  detector: string;
+  attackType: string;
+  label: string;
+  severity: SeverityLevel;
+  matchType: MatchType;
+  matchedPattern: string;
+  matchedText: string;
+  confidence: number;
+  explanation: string;
+}
+
+export interface SecurityAnalysisResult {
+  prompt: string;
+  riskLevel: SeverityLevel;
+  securityScore: number;
+  blocked: boolean;
+  detectedThreats: DetectedThreat[];
+  explanation: string;
+  recommendations: string[];
+  analysisTimeMs: number;
 }
