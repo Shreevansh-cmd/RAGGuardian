@@ -75,6 +75,19 @@ export interface DetectedThreat {
   explanation: string;
 }
 
+export interface PiiFinding {
+  piiType: string;
+  label: string;
+  count: number;
+  severity: SeverityLevel;
+}
+
+export interface PiiResult {
+  hasPii: boolean;
+  findings: PiiFinding[];
+  redactedText: string;
+}
+
 export interface SecurityAnalysisResult {
   prompt: string;
   riskLevel: SeverityLevel;
@@ -84,4 +97,5 @@ export interface SecurityAnalysisResult {
   explanation: string;
   recommendations: string[];
   analysisTimeMs: number;
+  pii?: PiiResult;
 }

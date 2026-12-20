@@ -472,6 +472,98 @@ function AnalysisResult({ result, scoreColor, circleSize, radius, circumference,
 
       <div className="divider" />
 
+      {/* PII Protection */}
+      <div className="mb-5">
+        <p
+          style={{
+            fontSize: '0.72rem',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.07em',
+            color: 'var(--text-secondary)',
+            marginBottom: '0.75rem',
+          }}
+        >
+          PII Protection
+        </p>
+        {result.pii?.hasPii ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-2">
+              {result.pii.findings.map((finding, i) => (
+                <div
+                  key={`${finding.piiType}-${i}`}
+                  className="flex items-center gap-2"
+                  style={{
+                    padding: '0.4rem 0.75rem',
+                    borderRadius: 12,
+                    background: 'var(--bg)',
+                    boxShadow: 'inset 2px 2px 6px rgba(160,160,180,0.28), inset -1px -1px 4px rgba(255,255,255,0.8)',
+                    fontSize: '0.8rem',
+                    color: 'var(--text-primary)',
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>{finding.label}</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                    ×{finding.count}
+                  </span>
+                  <SeverityBadge severity={finding.severity} />
+                </div>
+              ))}
+            </div>
+            <div
+              style={{
+                padding: '0.85rem 1rem',
+                borderRadius: 14,
+                background: 'var(--bg)',
+                boxShadow: 'inset 2px 2px 6px rgba(160,160,180,0.28), inset -1px -1px 4px rgba(255,255,255,0.8)',
+              }}
+            >
+              <p
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  color: 'var(--text-secondary)',
+                  marginBottom: '0.4rem',
+                }}
+              >
+                Redacted Prompt Preview
+              </p>
+              <p
+                style={{
+                  fontSize: '0.83rem',
+                  color: 'var(--text-primary)',
+                  fontWeight: 500,
+                  lineHeight: 1.5,
+                  wordBreak: 'break-word',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {result.pii.redactedText}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2" style={{ color: '#278a55', fontSize: '0.875rem', fontWeight: 600 }}>
+            <span
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: '50%',
+                background: '#4FD18A',
+                boxShadow: '0 0 8px rgba(79,209,138,0.6)',
+                display: 'inline-block',
+              }}
+            />
+            No PII or secrets detected.
+          </div>
+        )}
+      </div>
+
+      <div className="divider" />
+
       {/* Recommendations */}
       <div>
         <p

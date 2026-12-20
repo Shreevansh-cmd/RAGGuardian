@@ -12,6 +12,19 @@ interface BackendThreatFinding {
   explanation: string;
 }
 
+interface BackendPiiFinding {
+  pii_type: string;
+  label: string;
+  count: number;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+}
+
+interface BackendPiiResult {
+  has_pii: boolean;
+  findings: BackendPiiFinding[];
+  redacted_text: string;
+}
+
 interface BackendAnalyzeResponse {
   prompt: string;
   risk_level: 'low' | 'medium' | 'high' | 'critical';
@@ -21,6 +34,7 @@ interface BackendAnalyzeResponse {
   explanation: string;
   recommendations: string[];
   analysis_time_ms: number;
+  pii?: BackendPiiResult;
 }
 
 /**
@@ -79,6 +93,18 @@ export async function analyzePrompt(prompt: string): Promise<SecurityAnalysisRes
     explanation: data.explanation,
     recommendations: data.recommendations,
     analysisTimeMs: data.analysis_time_ms,
+    pii: data.pii
+      ? {
+          hasPii: data.pii.has_pii,
+          findings: data.pii.findings.map((finding) => ({
+            piiType: finding.pii_type,
+            label: finding.label,
+            count: finding.count,
+            severity: finding.severity,
+          })),
+          redactedText: data.pii.redacted_text,
+        }
+      : undefined,
   };
 }
 

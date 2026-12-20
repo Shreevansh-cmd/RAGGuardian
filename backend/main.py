@@ -3,6 +3,7 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel, field_validator
 
+from pii import detect_pii
 from security import analyze_security
 
 app = FastAPI(
@@ -34,6 +35,19 @@ class ThreatFinding(BaseModel):
     explanation: str
 
 
+class PiiFinding(BaseModel):
+    pii_type: str
+    label: str
+    count: int
+    severity: str
+
+
+class PiiResult(BaseModel):
+    has_pii: bool
+    findings: list[PiiFinding]
+    redacted_text: str
+
+
 class AnalyzeResponse(BaseModel):
     prompt: str
     risk_level: Literal["low", "medium", "high", "critical"]
@@ -43,6 +57,7 @@ class AnalyzeResponse(BaseModel):
     explanation: str
     recommendations: list[str]
     analysis_time_ms: float
+    pii: PiiResult
 
 
 @app.get("/health")
@@ -62,7 +77,12 @@ def about():
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze_prompt(request: PromptRequest):
     result = analyze_security(request.prompt)
+    pii_result = detect_pii(request.prompt)
+    safe_prompt = (
+        pii_result["redacted_text"] if pii_result["has_pii"] else request.prompt
+    )
     return {
-        "prompt": request.prompt,
+        "prompt": safe_prompt,
         **result,
+        "pii": pii_result,
     }
